@@ -20,7 +20,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: linux-app
-          path: build/Forge3D
+          path: build/Forge3DApp
 
   windows:
     runs-on: windows-latest
@@ -38,7 +38,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: windows-app
-          path: build/Release/Forge3D.exe
+          path: build/Release/Forge3DApp.exe
 
   android:
     runs-on: ubuntu-latest
