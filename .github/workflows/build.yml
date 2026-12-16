@@ -8,25 +8,58 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: jurplel/install-qt-action@v4
-        with:
-          version: '6.8.3'
-          modules: 'qtquick3d'
-          cache: true
-      - name: Print env and Qt paths
+      - name: Install Qt 6.7.3 (Linux)
         run: |
-          echo "QT_ROOT_DIR=$QT_ROOT_DIR"
-          echo "Qt6_DIR=$Qt6_DIR"
-          echo "CMAKE_PREFIX_PATH=$CMAKE_PREFIX_PATH"
-          echo "PATH=$PATH"
-          ls -la "$QT_ROOT_DIR" || true
-          find "$QT_ROOT_DIR" -name "Qt6Config.cmake" 2>/dev/null || true
-          find / -name "Qt6Config.cmake" 2>/dev/null || true
+          pip install aqtinstall
+          aqt install-qt linux desktop 6.7.3 linux_gcc_64 -m qtquick3d
+          echo "Qt installed at: $HOME/Qt/6.7.3/gcc_64"
+          ls -la $HOME/Qt/6.7.3/gcc_64/lib/cmake/Qt6/ || true
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" -DQt6_DIR="$QT_ROOT_DIR/lib/cmake/Qt6"
+        run: cmake -S . -B build -DCMAKE_PREFIX_PATH="$HOME/Qt/6.7.3/gcc_64"
       - name: Build
         run: cmake --build build -j
       - uses: actions/upload-artifact@v4
         with:
           name: linux-app
           path: build/Forge3D
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt 6.7.3 (Windows)
+        run: |
+          pip install aqtinstall
+          aqt install-qt windows desktop 6.7.3 win64_msvc2019_64 -m qtquick3d
+          echo "Qt installed at: $env:USERPROFILE\Qt\6.7.3\msvc2019_64"
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_PREFIX_PATH="$env:USERPROFILE\Qt\6.7.3\msvc2019_64"
+      - name: Build
+        run: cmake --build build --config Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-app
+          path: build/Release/Forge3D.exe
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt 6.7.3 (Android)
+        run: |
+          pip install aqtinstall
+          aqt install-qt linux android 6.7.3 android_arm64_v8a -m qtquick3d
+          echo "Qt installed at: $HOME/Qt/6.7.3/android_arm64_v8a"
+          ls -la $HOME/Qt/6.7.3/android_arm64_v8a/lib/cmake/Qt6/ || true
+      - name: Configure
+        run: |
+          cmake -S . -B build-android \
+            -DCMAKE_TOOLCHAIN_FILE="$HOME/Qt/6.7.3/android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DCMAKE_PREFIX_PATH="$HOME/Qt/6.7.3/android_arm64_v8a"
+      - name: Build
+        run: cmake --build build-android -j
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: build-android/android-build/*.apk
