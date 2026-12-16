@@ -1,6 +1,8 @@
 name: Build All Platforms
 on:
   push:
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 jobs:
@@ -64,7 +66,6 @@ jobs:
       - name: Force Gradle to use JDK 17
         run: |
           echo "org.gradle.java.home=$JAVA_HOME" >> $GITHUB_WORKSPACE/gradle.properties
-          echo "JAVA_HOME=$JAVA_HOME"
 
       - name: Configure
         run: |
@@ -80,3 +81,41 @@ jobs:
         with:
           name: android-apk
           path: build-android/android-build/*.apk
+
+  release:
+    needs: [linux, windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Linux artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-app
+          path: release/linux
+
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-app
+          path: release/windows
+
+      - name: Download Android artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: release/android
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: "Forge3D ${{ github.ref_name }}"
+          draft: false
+          prerelease: false
+          files: |
+            release/linux/Forge3DApp
+            release/windows/Forge3DApp.exe
+            release/android/*.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
