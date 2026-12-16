@@ -8,14 +8,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Qt 6.7.3 (Linux)
-        run: |
-          pip install aqtinstall
-          aqt install-qt linux desktop 6.7.3 linux_gcc_64 -m qtquick3d
-          echo "Qt installed at: $HOME/Qt/6.7.3/gcc_64"
-          ls -la $HOME/Qt/6.7.3/gcc_64/lib/cmake/Qt6/ || true
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          modules: 'qtquick3d'
+          cache: true
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_PREFIX_PATH="$HOME/Qt/6.7.3/gcc_64"
+        run: cmake -S . -B build -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/Qt/6.8.3/gcc_64"
       - name: Build
         run: cmake --build build -j
       - uses: actions/upload-artifact@v4
@@ -27,13 +26,13 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Qt 6.7.3 (Windows)
-        run: |
-          pip install aqtinstall
-          aqt install-qt windows desktop 6.7.3 win64_msvc2019_64 -m qtquick3d
-          echo "Qt installed at: $env:USERPROFILE\Qt\6.7.3\msvc2019_64"
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          modules: 'qtquick3d'
+          cache: true
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_PREFIX_PATH="$env:USERPROFILE\Qt\6.7.3\msvc2019_64"
+        run: cmake -S . -B build -DCMAKE_PREFIX_PATH="D:/a/${{ github.repository }}/Qt/6.8.3/msvc2019_64"
       - name: Build
         run: cmake --build build --config Release
       - uses: actions/upload-artifact@v4
@@ -45,18 +44,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Qt 6.7.3 (Android)
-        run: |
-          pip install aqtinstall
-          aqt install-qt linux android 6.7.3 android_arm64_v8a -m qtquick3d
-          echo "Qt installed at: $HOME/Qt/6.7.3/android_arm64_v8a"
-          ls -la $HOME/Qt/6.7.3/android_arm64_v8a/lib/cmake/Qt6/ || true
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: 'all_os'
+          target: 'android'
+          arch: 'android_arm64_v8a'
+          modules: 'qtquick3d'
+          extra: '--autodesktop'
+          cache: true
       - name: Configure
         run: |
           cmake -S . -B build-android \
-            -DCMAKE_TOOLCHAIN_FILE="$HOME/Qt/6.7.3/android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake" \
+            -DCMAKE_TOOLCHAIN_FILE="$RUNNER_TEMP/Qt/6.8.3/android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake" \
             -DANDROID_ABI=arm64-v8a \
-            -DCMAKE_PREFIX_PATH="$HOME/Qt/6.7.3/android_arm64_v8a"
+            -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/Qt/6.8.3/android_arm64_v8a"
       - name: Build
         run: cmake --build build-android -j
       - uses: actions/upload-artifact@v4
