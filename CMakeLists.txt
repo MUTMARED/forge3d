@@ -32,10 +32,14 @@ target_link_libraries(Forge3DApp PRIVATE
     Qt6::Core Qt6::Gui Qt6::Quick Qt6::Quick3D
 )
 
+# 🔑 هذا هو السطر الحاسم: خاصية هدف CMake الرسمية لـ Qt 6
+set_target_properties(Forge3DApp PROPERTIES
+    QT_ANDROID_MIN_SDK_VERSION 28
+    QT_ANDROID_TARGET_SDK_VERSION 34
+)
+
 if(ANDROID)
     set_target_properties(Forge3DApp PROPERTIES
-        QT_ANDROID_MIN_SDK_VERSION 28
-        QT_ANDROID_TARGET_SDK_VERSION 34
         QT_ANDROID_PACKAGE_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/android
     )
 endif()
